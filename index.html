@@ -294,18 +294,20 @@ function render(ui) {
     app.innerHTML = `<div style="flex:1"></div>${img ? `<div class="me" id="meAv" style="background-image:url(${img})"></div>` : `<div class="snow">🎄</div>`}<h1>${esc(ui.title)}</h1>${ui.sub ? `<p class="sub">${esc(ui.sub)}</p>` : ''}<div style="flex:1.4"></div>`;
   }
   else if (T === 'lobby') {
-    let rounds = +(store.get('hj_rounds') || 10);
+    let rounds = +(store.get('hj_rounds') || 10), every = +(store.get('hj_every') || 2);
     app.innerHTML = `<h1>Pick your character!</h1>
       <div class="chars">${ui.chars.map(c => `<button class="char ${c.id === ui.myChar ? 'sel' : ''}" data-c="${c.id}" ${c.takenBy ? 'disabled' : ''}><img src="${CHAR_IMG[c.id]}" alt="">${esc(c.name.split(' the ')[0])}${c.takenBy ? `<span class="who">${esc(c.takenBy)}</span>` : ''}</button>`).join('')}</div>
       <div style="flex:1"></div>
-      ${ui.vip ? (ui.canStart ? `<div class="seg" id="seg">${[[5, 'quick'], [10, 'classic'], [15, 'marathon']].map(([n, w]) => `<button data-r="${n}" class="${n === rounds ? 'on' : ''}">${n} rounds<small>${w}</small></button>`).join('')}</div>
+      ${ui.vip ? (ui.canStart ? `<div class="seg" id="seg">${[[5, '~30 min'], [10, '~1 hour'], [15, '~1.5 hours']].map(([n, w]) => `<button data-r="${n}" class="${n === rounds ? 'on' : ''}">${n} rounds<small>${w}</small></button>`).join('')}</div>
+        <div class="seg">${[[1, 'every round'], [2, 'every 2 rounds'], [3, 'every 3 rounds']].map(([n, w]) => `<button data-e="${n}" class="${n === every ? 'on' : ''}">🎮<small>${w}</small></button>`).join('')}</div>
         <button class="btn green" id="start" style="font-size:28px">👑 START!</button>` : `<p class="sub">You're the leader 👑<br>Need at least 2 players to start.</p>`)
         + (ui.solo ? `<div class="grid"><button class="btn dim small" id="cpu">+ CPU</button><button class="btn dim small" id="rcpu">− CPU</button></div>` : '')
       : `<p class="sub">Waiting for <b>${esc(ui.leaderName || 'the leader')}</b> to start…<br>${ui.count} player${ui.count === 1 ? '' : 's'} in</p>`}`;
     let lastPick = 0;
     app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const t = performance.now(); if (t - lastPick < 300 || b.classList.contains('sel')) return; lastPick = t; send({ t:'lobby', char:b.dataset.c }); vib(20); });
     app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rounds = +b.dataset.r; store.set('hj_rounds', rounds); app.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b)); vib(15); });
-    const st = document.getElementById('start'); if (st) st.onclick = () => { st.disabled = true; send({ t:'lobby', start:rounds }); vib(40); };
+    app.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { every = +b.dataset.e; store.set('hj_every', every); app.querySelectorAll('[data-e]').forEach(x => x.classList.toggle('on', x === b)); vib(15); });
+    const st = document.getElementById('start'); if (st) st.onclick = () => { st.disabled = true; send({ t:'lobby', start:rounds, every }); vib(40); };
     const cpu = document.getElementById('cpu'); if (cpu) cpu.onclick = () => send({ t:'lobby', cpu:1 });
     const rc = document.getElementById('rcpu'); if (rc) rc.onclick = () => send({ t:'lobby', removeCpu:1 });
   }
