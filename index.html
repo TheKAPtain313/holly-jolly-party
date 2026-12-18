@@ -178,7 +178,7 @@ const send = m => { try { if (conn && conn.open) conn.send(m); } catch(e) {} };
 const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e) {} };
 let wakeLock = null;
 async function keepAwake() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch(e) {} }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (mic.ctx) mic.ctx.resume().catch(() => {}); if (wantConn && (!conn || !conn.open)) connect(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (mic.ctx) mic.ctx.resume().catch(() => {}); if (wantConn && (!conn || !conn.open) && !connecting()) connect(); } });
 
 // ---------- join screen ----------
 function showJoin(err) {
@@ -218,11 +218,14 @@ function connect() {
   } else if (peer.open) openConn();
   else if (peer.disconnected) { try { peer.reconnect(); } catch(e) { retry(); } }
 }
+// one connection attempt at a time (several at once made the TV flip between "disconnected" and "reconnected")
+let connStarted = 0;
+const connecting = () => conn && !conn.open && performance.now() - connStarted < 9000;
 function openConn() {
-  if (!wantConn) return;
-  if (conn) { try { conn.close(); } catch(e) {} }
+  if (!wantConn || connecting()) return;
+  if (conn) { const old = conn; conn = null; try { old.close(); } catch(e) {} }
   const c = peer.connect(PEER_PREFIX + room.toLowerCase(), { reliable:true });
-  conn = c;
+  conn = c; connStarted = performance.now();
   const failT = setTimeout(() => { if (!c.open && conn === c) retry(); }, 9000);
   c.on('open', () => { clearTimeout(failT); c.send({ t:'hello', pid, name:myName }); });
   c.on('data', onMsg);
@@ -233,7 +236,8 @@ let fails = 0;
 function retry() {
   clearTimeout(retryT); if (!wantConn) return;
   if (++fails > 30) { fails = 0; joined = false; showJoin('Lost the TV. Is the game still open? Check the room code and join again.'); return; }
-  retryT = setTimeout(() => { if (!wantConn) return; if (peer && !peer.destroyed && peer.open) openConn(); else { try { peer && peer.destroy(); } catch(e) {} peer = null; connect(); } }, 2000); }
+  const wait = Math.min(6000, 1500 + fails * 500);
+  retryT = setTimeout(() => { if (!wantConn || (conn && conn.open)) return; if (peer && !peer.destroyed && peer.open) openConn(); else { try { peer && peer.destroy(); } catch(e) {} peer = null; conn = null; connect(); } }, wait); }
 
 function onMsg(m) {
   if (!m || typeof m !== 'object') return;
