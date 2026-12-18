@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1a2e">
+<title>Holly Jolly Party - Controller</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5/700.css">
+<style>
+  :root { --red:#e63946; --green:#2a9d58; --gold:#ffcc33; --ink:#0b1a2e; --me:#ffcc33; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:radial-gradient(circle at 50% 0%, #1d3d6b, #0b1a2e 70%); color:#fff;
+    font-family:"Fredoka",-apple-system,"SF Pro Rounded","Nunito",system-ui,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none;
+    touch-action:manipulation; overscroll-behavior:none; }
+  body { display:flex; flex-direction:column; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #top { display:flex; align-items:center; gap:10px; padding:10px 14px; background:rgba(0,0,0,.3); border-bottom:3px solid var(--me); min-height:56px; }
+  #top .dot { width:26px; height:26px; border-radius:50%; background:var(--me); border:3px solid #fff; flex:none; display:flex; align-items:center; justify-content:center; font-size:15px; }
+  #top .nm { font-weight:900; font-size:18px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #top .st { font-weight:900; font-size:18px; display:flex; gap:12px; white-space:nowrap; flex:none; }
+  #items { overflow-wrap:anywhere; font-size:12px; opacity:.85; padding:4px 14px; min-height:0; }
+  #solo { background:#ff3b3b; font-size:11px; font-weight:900; padding:2px 8px; border-radius:6px; }
+  main { flex:1; display:flex; flex-direction:column; padding:16px; gap:14px; overflow-y:auto; }
+  h1 { margin:0; overflow-wrap:anywhere; font-size:26px; text-align:center; line-height:1.15; }
+  h2 { margin:0; font-size:20px; text-align:center; opacity:.9; font-weight:700; }
+  p.sub { text-align:center; margin:0; opacity:.85; font-size:16px; line-height:1.35; }
+  input { font-size:22px; padding:14px; border-radius:14px; border:3px solid var(--gold); background:#fff; color:#111; width:100%; font-family:inherit; font-weight:800; text-align:center; }
+  input#room { text-transform:uppercase; letter-spacing:8px; font-size:32px; }
+  label { font-weight:800; font-size:15px; opacity:.9; }
+  .btn { overflow-wrap:anywhere; border:none; border-radius:18px; padding:18px; font-size:21px; font-weight:900; color:#fff; background:var(--red); box-shadow:0 6px 0 #8a1020; font-family:inherit; width:100%; touch-action:manipulation; }
+  .btn:active, .btn.down { transform:translateY(4px); box-shadow:0 2px 0 #8a1020; }
+  .btn.green { background:var(--green); box-shadow:0 6px 0 #145a32; }
+  .btn.gold { background:var(--gold); color:#3a1a00; box-shadow:0 6px 0 #9a7300; }
+  .btn.dim { background:#3a4a66; box-shadow:0 6px 0 #1e2a3e; }
+  .btn:disabled { opacity:.4; }
+  .btn small { display:block; font-size:14px; font-weight:700; opacity:.9; margin-top:4px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .char { overflow-wrap:anywhere; background:rgba(255,255,255,.08); border:3px solid transparent; border-radius:16px; padding:10px 6px; text-align:center; font-weight:800; font-size:13px; color:#fff; font-family:inherit; }
+  .char .e { font-size:40px; display:block; }
+  .char.sel { border-color:var(--gold); background:rgba(255,204,51,.18); }
+  .char:disabled { opacity:.3; }
+  .big { flex:1; min-height:220px; border-radius:50%; aspect-ratio:1; align-self:center; width:min(78vw, 52vh); flex:none; font-size:44px;
+    background:radial-gradient(circle at 35% 30%, #ff6b6b, #c1121f 70%); box-shadow:0 12px 0 #7a0a14, 0 0 50px rgba(255,80,80,.5); border:6px solid #fff; color:#fff; font-weight:900; font-family:inherit; touch-action:none; }
+  .big.down { transform:translateY(8px) scale(.97); box-shadow:0 4px 0 #7a0a14; }
+  .pads { flex:1; display:flex; gap:12px; min-height:240px; }
+  .pad { flex:1; border-radius:24px; border:5px solid #fff; background:#2b4a7a; font-size:64px; font-weight:900; color:#fff; font-family:inherit; touch-action:none; display:flex; align-items:center; justify-content:center; }
+  .pad.down { background:var(--gold); color:#3a1a00; }
+  .pad.next { box-shadow:0 0 0 5px var(--gold) inset; }
+  .colors { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:12px; min-height:280px; }
+  .col { padding:8px; line-height:1.15; overflow-wrap:anywhere; border-radius:22px; border:5px solid #fff; font-size:clamp(14px, 4.8vw, 22px); font-weight:900; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.4); font-family:inherit; touch-action:none; }
+  .col.down { transform:scale(.95); filter:brightness(1.3); }
+  .shopit { background:rgba(255,255,255,.08); border-radius:16px; padding:12px; display:flex; gap:10px; align-items:center; }
+  .shopit .info { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .shopit b { font-size:17px; } .shopit .d { font-size:13px; opacity:.85; }
+  .tag { font-size:10px; font-weight:900; padding:2px 6px; border-radius:5px; margin-left:4px; vertical-align:middle; }
+  .tag.cos { background:#2a9d58; } .tag.upg { background:#7a2b6b; } .tag.item { background:#2b4a7a; }
+  .shopit .btn { width:auto; padding:10px 14px; font-size:16px; white-space:nowrap; }
+  .err { background:#ff3b3b; padding:10px; border-radius:12px; font-weight:800; text-align:center; }
+  .snow { font-size:60px; text-align:center; animation:bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-10px); } }
+  .counter { text-align:center; font-size:18px; font-weight:900; opacity:.8; }
+  .stickwrap { flex:1; display:flex; align-items:center; justify-content:center; min-height:300px; }
+  .ring { width:min(80vw, 50vh); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.12), rgba(255,255,255,.04)); border:6px solid rgba(255,255,255,.6); position:relative; touch-action:none; }
+  .knob { position:absolute; left:50%; top:50%; width:38%; height:38%; margin:-19% 0 0 -19%; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff, var(--me) 60%); border:4px solid #fff; box-shadow:0 6px 20px rgba(0,0,0,.5); pointer-events:none; }
+  .fps { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:10px; min-height:300px; }
+  .fps .ring { width:100%; }
+  .fps .left { display:flex; flex-direction:column; justify-content:center; gap:8px; }
+  .fps .right { display:flex; flex-direction:column; gap:10px; }
+  .turn { flex:1; border-radius:20px; border:4px solid rgba(255,255,255,.6); background:rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px; touch-action:none; position:relative; min-height:110px; }
+  .turn .dotk { position:absolute; top:50%; left:50%; width:50px; height:50px; margin:-25px; border-radius:50%; background:var(--me); border:3px solid #fff; pointer-events:none; }
+  .throw { flex:1.2; border-radius:20px; border:5px solid #fff; background:radial-gradient(circle at 35% 30%, #ffffff, #9fd8ff 70%); color:#0b1a2e; font-size:28px; font-weight:900; font-family:inherit; touch-action:none; min-height:130px; }
+  .throw.down { transform:scale(.95); }
+  .lbl { text-align:center; font-weight:900; font-size:13px; opacity:.8; }
+  .sing { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; }
+  .sing .lyr { font-size:17px; opacity:.9; background:rgba(0,0,0,.25); border-radius:14px; padding:10px 14px; line-height:1.4; }
+  .sing .note { font-size:64px; font-weight:900; min-height:78px; }
+  .sing .meter { width:80%; height:16px; border-radius:8px; background:rgba(255,255,255,.15); overflow:hidden; }
+  .sing .meter div { height:100%; width:0; background:linear-gradient(90deg,#2ecc71,#ffcc33,#e63946); transition:width .08s; }
+  .sing.active h1 { color:var(--gold); animation:pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform:scale(1.08); } }
+  .arrive { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; overflow:hidden; pointer-events:none; z-index:5; }
+  .pad3 { width:62vw; animation:padDrop 2.4s cubic-bezier(.3,.7,.3,1) forwards; filter:drop-shadow(0 18px 24px rgba(0,0,0,.5)); }
+  .pad3 svg { width:100%; display:block; }
+  @keyframes padDrop {
+    0% { transform:translateY(-120vh) rotate(-35deg) scale(1); }
+    38% { transform:translateY(5vh) rotate(8deg) scale(1); }
+    46% { transform:translateY(-2vh) rotate(-3deg) scale(1); }
+    54% { transform:translateY(0) rotate(0) scale(1); }
+    64% { transform:translateY(0) rotate(0) scale(1); }
+    100% { transform:translateY(0) rotate(90deg) scale(var(--fs)); }
+  }
+  .ar-title { position:absolute; bottom:7vh; left:8vw; right:8vw; text-align:center; background:rgba(8,18,36,.85); border:3px solid var(--gold); border-radius:16px; padding:10px; font-size:22px; opacity:0; animation:arT .5s 2.2s forwards; text-shadow:0 3px 0 rgba(0,0,0,.5); }
+  @keyframes arT { to { opacity:1; } }
+  .prac { text-align:center; background:linear-gradient(90deg,#c1121f,#e63946); border:3px solid var(--gold); border-radius:12px; font-weight:900; letter-spacing:3px; padding:4px; font-size:14px; }
+  .skipbtn { border:none; border-radius:12px; background:#3a4a66; color:#fff; font-weight:900; font-size:16px; padding:10px; font-family:inherit; }
+  .claw { flex:1; display:flex; flex-direction:column; gap:12px; }
+  .claw .pads { min-height:160px; }
+  .claw .big { width:min(60vw, 34vh); font-size:34px; }
+</style>
+</head>
+<body>
+<div id="top" style="display:none"><div class="dot" id="tDot"></div><div class="nm" id="tName"></div><span id="solo" style="display:none">TEST</span><div class="st"><span id="tCoins"></span><span id="tStars"></span></div></div>
+<div id="items"></div>
+<main id="app"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+// Holly Jolly Party phone controller. All game logic runs in the TV app.
+const PEER_PREFIX = 'hollyjolly-';
+const CHAR_EMOJI = { snowman:'☃️', elf:'🧝', penguin:'🐧', reindeer:'🦌', ginger:'🍪', bear:'🐻‍❄️' };
+const app = document.getElementById('app');
+const store = { get:k => { try { return localStorage.getItem(k); } catch(e) { return null; } }, set:(k,v) => { try { localStorage.setItem(k,v); } catch(e) {} } };
+let pid = store.get('hj_pid'); if (!pid) { pid = Math.random().toString(36).slice(2, 12); store.set('hj_pid', pid); }
+let room = (new URLSearchParams(location.search).get('room') || store.get('hj_room') || '').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+let myName = store.get('hj_name') || '';
+let uiTimer = null;
+// ---------- microphone pitch detection (karaoke) ----------
+const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const mic = { on: false, ctx: null, an: null, buf: null, timer: null, level: 0, m: null, err: '' };
+function detectPitch(buf, sr) {
+  const N = buf.length; let c0 = 0; for (let i = 0; i < N; i++) c0 += buf[i] * buf[i];
+  const rms = Math.sqrt(c0 / N); mic.level = rms; if (rms < .01) return null;
+  const minL = Math.floor(sr / 1000), maxL = Math.min(Math.floor(sr / 70), N - 2);
+  const cs = new Float32Array(maxL + 2); let mx = 0;
+  for (let l = minL; l <= maxL + 1; l++) { let s = 0; for (let i = 0; i < N - l; i++) s += buf[i] * buf[i + l]; s *= N / (N - l); cs[l] = s; if (l <= maxL && s > mx) mx = s; }
+  if (mx / c0 < .45) return null;
+  let bl = -1; for (let l = minL + 1; l <= maxL; l++) if (cs[l] >= .9 * mx && cs[l] >= cs[l - 1] && cs[l] >= cs[l + 1]) { bl = l; break; }
+  if (bl < 0) return null;
+  const a = cs[bl - 1], b = cs[bl], d = cs[bl + 1], den = a - 2 * b + d, sh = den ? .5 * (a - d) / den : 0;
+  const f = sr / (bl + sh); if (!(f > 60 && f < 1100)) return null;
+  return 69 + 12 * Math.log2(f / 440);
+}
+async function micOn() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    mic.ctx = new (window.AudioContext || window.webkitAudioContext)(); await mic.ctx.resume();
+    const src = mic.ctx.createMediaStreamSource(stream); mic.an = mic.ctx.createAnalyser(); mic.an.fftSize = 2048; src.connect(mic.an);
+    mic.buf = new Float32Array(mic.an.fftSize); mic.on = true; mic.err = '';
+    send({ t:'in', k:'mic', v:true });
+    clearInterval(mic.timer);
+    mic.timer = setInterval(() => {
+      mic.an.getFloatTimeDomainData(mic.buf); mic.m = detectPitch(mic.buf, mic.ctx.sampleRate);
+      const n = document.getElementById('note'), lv = document.getElementById('lvl');
+      if (n) n.textContent = mic.m === null ? '…' : NOTE_NAMES[((Math.round(mic.m) % 12) + 12) % 12];
+      if (lv) lv.style.width = Math.min(100, mic.level * 600) + '%';
+      if (curUI && curUI.type === 'sing' && curUI.active) send({ t:'in', k:'pitch', v: mic.m === null ? null : +mic.m.toFixed(2) });
+    }, 60);
+  } catch (e) { mic.err = 'Mic blocked! Allow microphone access for this site in your browser settings, then try again.'; }
+  if (curUI && curUI.type === 'sing') render(curUI);
+}
+let peer = null, conn = null, joined = false, wantConn = false, retryT = null, curUI = null, stats = null, shopTimer = null;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const send = m => { try { if (conn && conn.open) conn.send(m); } catch(e) {} };
+const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e) {} };
+let wakeLock = null;
+async function keepAwake() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch(e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (mic.ctx) mic.ctx.resume().catch(() => {}); if (wantConn && (!conn || !conn.open)) connect(); } });
+
+// ---------- join screen ----------
+function showJoin(err) {
+  wantConn = false; document.getElementById('top').style.display = 'none';
+  app.innerHTML = `
+    <div class="snow">🎄</div>
+    <h1>Holly Jolly Party</h1>
+    <p class="sub">Join the game on the TV!</p>
+    ${err ? `<div class="err">${esc(err)}</div>` : ''}
+    <label>Room code (on the TV)</label>
+    <input id="room" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(room)}" placeholder="ABCD">
+    <label>Your name</label>
+    <input id="name" maxlength="12" autocomplete="off" value="${esc(myName)}" placeholder="Name">
+    <button class="btn green" id="go">Join! 🎁</button>`;
+  const go = () => {
+    room = document.getElementById('room').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+    myName = document.getElementById('name').value.trim().slice(0,12);
+    if (room.length !== 4) return showJoin('The room code is 4 letters.');
+    if (!myName) return showJoin('Type your name first!');
+    store.set('hj_room', room); store.set('hj_name', myName);
+    keepAwake(); connect();
+  };
+  document.getElementById('go').onclick = go;
+  document.getElementById('name').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+
+// ---------- connection ----------
+function waitScreen(title, sub) { render({ type:'wait', title, sub }); }
+function connect() {
+  wantConn = true; clearTimeout(retryT);
+  waitScreen(joined ? 'Reconnecting...' : 'Connecting...', 'Room ' + room);
+  if (!peer || peer.destroyed) {
+    peer = new Peer();
+    peer.on('open', openConn);
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch(e) {} });
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { if (!joined) { showJoin(`Can't find room ${room}. Check the code on the TV.`); return; } }
+      retry();
+    });
+  } else if (peer.open) openConn();
+  else if (peer.disconnected) { try { peer.reconnect(); } catch(e) { retry(); } }
+}
+function openConn() {
+  if (!wantConn) return;
+  if (conn) { try { conn.close(); } catch(e) {} }
+  const c = peer.connect(PEER_PREFIX + room.toLowerCase(), { reliable:true });
+  conn = c;
+  const failT = setTimeout(() => { if (!c.open && conn === c) retry(); }, 9000);
+  c.on('open', () => { clearTimeout(failT); c.send({ t:'hello', pid, name:myName }); });
+  c.on('data', onMsg);
+  c.on('close', () => { if (conn === c && wantConn) { waitScreen('Reconnecting...', 'Hang on!'); retry(); } });
+  c.on('error', () => { if (conn === c) retry(); });
+}
+let fails = 0;
+function retry() {
+  clearTimeout(retryT); if (!wantConn) return;
+  if (++fails > 30) { fails = 0; joined = false; showJoin('Lost the TV. Is the game still open? Check the room code and join again.'); return; }
+  retryT = setTimeout(() => { if (!wantConn) return; if (peer && !peer.destroyed && peer.open) openConn(); else { try { peer && peer.destroy(); } catch(e) {} peer = null; connect(); } }, 2000); }
+
+function onMsg(m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'welcome') { joined = true; fails = 0; if (m.color) setColor(m.color); document.getElementById('solo').style.display = m.solo ? '' : 'none'; document.getElementById('top').style.display = ''; }
+  else if (m.t === 'reject') { joined = false; wantConn = false; try { conn.close(); } catch(e) {} showJoin(m.reason); }
+  else if (m.t === 'stats') { stats = m; drawTop(); }
+  else if (m.t === 'buzz') vib(m.ms || 60);
+  else if (m.t === 'ui') render(m.ui);
+}
+function setColor(c) { document.documentElement.style.setProperty('--me', c); }
+function drawTop() {
+  if (!stats) return;
+  setColor(stats.color);
+  document.getElementById('tDot').textContent = CHAR_EMOJI[stats.char] || '';
+  document.getElementById('tName').textContent = stats.name;
+  document.getElementById('tCoins').textContent = '🪙 ' + stats.coins;
+  document.getElementById('tStars').textContent = '⭐ ' + stats.stars;
+  const parts = [...(stats.items || []), ...(stats.upg || []).map(u => '✨ ' + u)];
+  document.getElementById('items').textContent = parts.join('  ·  ');
+}
+
+// ---------- input helpers ----------
+function press(el, onDown, onUp) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch(_) {} el.classList.add('down'); onDown && onDown(e); });
+  const up = e => { if (!el.classList.contains('down')) return; el.classList.remove('down'); onUp && onUp(e); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+const reply = (id, v) => send({ t:'reply', id, v });
+
+// ---------- screens ----------
+const held = { lr: false, stick: false, turn: false, hold: false };
+function releaseHeld() {
+  if (held.lr) send({ t:'in', k:'lr', v:0 });
+  if (held.stick) send({ t:'in', k:'stick', v:[0, 0] });
+  if (held.turn) send({ t:'in', k:'turn', v:0 });
+  if (held.hold) send({ t:'in', k:'hold', v:0 });
+  held.lr = held.stick = held.turn = held.hold = false;
+}
+const PAD_SVG = c => `<svg viewBox="0 0 300 180"><path d="M70 20 H230 Q290 20 296 90 Q300 160 255 168 Q225 172 205 140 L190 120 H110 L95 140 Q75 172 45 168 Q0 160 4 90 Q10 20 70 20 Z" fill="${c}" stroke="#fff" stroke-width="6"/>
+  <rect x="55" y="62" width="50" height="16" rx="4" fill="#f4f4f4"/><rect x="72" y="45" width="16" height="50" rx="4" fill="#f4f4f4"/>
+  <circle cx="225" cy="52" r="11" fill="#3ddc6a"/><circle cx="250" cy="72" r="11" fill="#ff4d4d"/><circle cx="200" cy="72" r="11" fill="#3fa9ff"/><circle cx="225" cy="92" r="11" fill="#ffd23f"/>
+  <circle cx="120" cy="110" r="17" fill="#222630"/><circle cx="180" cy="110" r="17" fill="#222630"/><rect x="132" y="48" width="36" height="9" rx="4" fill="rgba(0,0,0,.35)"/></svg>`;
+function decorate(ui) {
+  if (ui.skip) { const s = document.createElement('button'); s.className = 'skipbtn'; s.textContent = '⏭ Skip practice'; s.onclick = () => { send({ t:'skip' }); s.disabled = true; s.textContent = 'Skipping…'; }; app.prepend(s); }
+  if (ui.practice) { const b = document.createElement('div'); b.className = 'prac'; b.textContent = 'PRACTICE ROUND'; app.prepend(b); }
+}
+function render(ui) {
+  if (!ui) return;
+  // same joystick screen with a new title (e.g. Hot Fruitcake passing): keep the stick under your thumb
+  if (curUI && ui.type === curUI.type && (ui.type === 'stick' || ui.type === 'fps') && app.querySelector('#ring')) {
+    curUI = ui; const h = app.querySelector('h1'); if (h) h.textContent = ui.title; vib(40); return;
+  }
+  releaseHeld();
+  curUI = ui; clearInterval(shopTimer); clearInterval(uiTimer);
+  const T = ui.type;
+  if (T === 'wait') {
+    app.innerHTML = `<div style="flex:1"></div><div class="snow">${pick(['🎄','⛄','🎁','❄️','🔔','🦌'])}</div><h1>${esc(ui.title)}</h1>${ui.sub ? `<p class="sub">${esc(ui.sub)}</p>` : ''}<div style="flex:1.4"></div>`;
+  }
+  else if (T === 'lobby') {
+    app.innerHTML = `<h1>You're in! 🎉</h1><h2>Pick your character</h2>
+      <div class="grid">${ui.chars.map(c => `<button class="char ${c.id === ui.myChar ? 'sel' : ''}" data-c="${c.id}" ${c.takenBy ? 'disabled' : ''}><span class="e">${CHAR_EMOJI[c.id]}</span>${esc(c.name)}${c.takenBy ? `<br><i>${esc(c.takenBy)}</i>` : ''}</button>`).join('')}</div>
+      ${ui.vip ? `<h2>You're the Party Leader 👑</h2>
+        ${ui.canStart ? `<button class="btn green" data-s="5">Start: 5 rounds<small>Quick game (~20 min)</small></button>
+        <button class="btn green" data-s="10">Start: 10 rounds<small>Classic (~40 min)</small></button>
+        <button class="btn green" data-s="15">Start: 15 rounds<small>Marathon</small></button>` : `<p class="sub">Need at least 2 players to start.</p>`}
+        ${ui.solo ? `<div class="grid"><button class="btn gold" id="cpu">+ Add CPU<small>test mode</small></button><button class="btn dim" id="rcpu">− Remove CPU<small>test mode</small></button></div>` : ''}`
+      : `<p class="sub">Waiting for ${esc(ui.leaderName || 'the leader')} to start... (${ui.count} players)</p>`}`;
+    app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { send({ t:'lobby', char:b.dataset.c }); vib(20); });
+    app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { send({ t:'lobby', start:+b.dataset.s }); vib(40); });
+    const cpu = document.getElementById('cpu'); if (cpu) cpu.onclick = () => send({ t:'lobby', cpu:1 });
+    const rc = document.getElementById('rcpu'); if (rc) rc.onclick = () => send({ t:'lobby', removeCpu:1 });
+  }
+  else if (T === 'choice') {
+    app.innerHTML = `<h1>${esc(ui.title)}</h1>` + ui.options.map((o, i) => `<button class="btn ${i === 0 ? 'green' : ''}" data-i="${i}">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('');
+    app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { reply(ui.id, ui.options[+b.dataset.i].v); vib(30); waitScreen('👍', ''); });
+  }
+  else if (T === 'button') {
+    app.innerHTML = `<h1>${esc(ui.title)}</h1><div style="flex:1"></div><button class="big" id="b">${esc(ui.label || 'GO!')}</button><div style="flex:1"></div>`;
+    let done = false;
+    press(document.getElementById('b'), () => { if (done) return; done = true; vib(50); reply(ui.id, 'press'); });
+  }
+  else if (T === 'tap') {
+    app.innerHTML = `<h1>${esc(ui.title)}</h1><div style="flex:1"></div><button class="big" id="b">${esc(ui.label || 'TAP')}</button><div style="flex:1"></div>`;
+    press(document.getElementById('b'), () => { vib(25); send({ t:'in', k:'tap' }); });
+  }
+  else if (T === 'mash') {
+    let n = 0;
+    app.innerHTML = `<h1>${esc(ui.title)}</h1><div class="counter" id="n">0</div><button class="big" id="b">${esc(ui.label || 'MASH')}</button><div style="flex:1"></div>`;
+    const b = document.getElementById('b');
+    b.addEventListener('pointerdown', e => { e.preventDefault(); n++; document.getElementById('n').textContent = n; send({ t:'in', k:'mash' }); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 60); if (n % 5 === 0) vib(10); });
+  }
+  else if (T === 'lr' || T === 'claw') {
+    app.innerHTML = `<h1>${esc(ui.title)}</h1>` + (T === 'claw' ? `<div class="claw"><div class="pads"><button class="pad" id="l">◀</button><button class="pad" id="r">▶</button></div><button class="big" id="drop">DROP</button></div>` : `<div class="pads"><button class="pad" id="l">◀</button><button class="pad" id="r">▶</button></div>`);
+    let L = false, R = false;
+    const upd = () => { held.lr = L || R; send({ t:'in', k:'lr', v: L && !R ? -1 : R && !L ? 1 : 0 }); };
+    press(document.getElementById('l'), () => { L = true; upd(); }, () => { L = false; upd(); });
+    press(document.getElementById('r'), () => { R = true; upd(); }, () => { R = false; upd(); });
+    const d = document.getElementById('drop'); if (d) press(d, () => { vib(40); send({ t:'in', k:'tap' }); });
+  }
+  else if (T === 'alt') {
+    let next = 0;
+    app.innerHTML = `<h1>${esc(ui.title)}</h1><div class="pads"><button class="pad next" id="p0">L</button><button class="pad" id="p1">R</button></div>`;
+    [0, 1].forEach(i => press(document.getElementById('p' + i), () => {
+      send({ t:'in', k:'alt', v:i }); vib(i === next ? 12 : 60); next = i ? 0 : 1;
+      document.getElementById('p0').classList.toggle('next', next === 0); document.getElementById('p1').classList.toggle('next', next === 1);
+    }));
+  }
+  else if (T === 'colors') {
+    app.innerHTML = `<h1>${esc(ui.title)}</h1>${ui.sub ? `<p class="sub">${esc(ui.sub)}</p>` : ''}<div class="colors">${ui.colors.map((c, i) => `<button class="col" data-i="${i}" style="background:${c.c}">${esc(c.n)}</button>`).join('')}</div>`;
+    app.querySelectorAll('.col').forEach(b => press(b, () => { vib(15); send({ t:'in', k:'color', v:+b.dataset.i }); }));
+  }
+  else if (T === 'stick') {
+    app.innerHTML = `<h1>${esc(ui.title)}</h1><div class="stickwrap"><div class="ring" id="ring"><div class="knob" id="knob"></div></div></div>`;
+    const ring = document.getElementById('ring'), knob = document.getElementById('knob');
+    let active = null, cur = [0, 0], last = 0;
+    const sendV = force => { const now = performance.now(); held.stick = active !== null; if (force || now - last > 45) { last = now; send({ t:'in', k:'stick', v:[+cur[0].toFixed(2), +cur[1].toFixed(2)] }); } };
+    const move = e => {
+      const r = ring.getBoundingClientRect(), R = r.width / 2 * .75;
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const l = Math.hypot(dx, dy);
+      if (l > R) { dx *= R / l; dy *= R / l; }
+      cur = [dx / R, dy / R]; knob.style.transform = `translate(${dx}px, ${dy}px)`; sendV(false);
+    };
+    ring.addEventListener('pointerdown', e => { e.preventDefault(); active = e.pointerId; try { ring.setPointerCapture(e.pointerId); } catch(_) {} move(e); vib(10); });
+    ring.addEventListener('pointermove', e => { if (e.pointerId === active) move(e); });
+    const end = e => { if (e.pointerId !== active) return; active = null; cur = [0, 0]; knob.style.transform = ''; sendV(true); };
+    ring.addEventListener('pointerup', end); ring.addEventListener('pointercancel', end);
+    uiTimer = setInterval(() => { if (active !== null) sendV(true); }, 150);
+  }
+  else if (T === 'fps') {
+    app.innerHTML = `<h1>${esc(ui.title)}</h1><div class="fps"><div class="left"><div class="lbl">MOVE</div><div class="ring" id="ring"><div class="knob" id="knob"></div></div></div>
+      <div class="right"><div class="turn" id="turn"><div class="dotk" id="tk"></div>◀ TURN ▶</div><button class="throw" id="thr">❄️ THROW</button></div></div>`;
+    const ring = document.getElementById('ring'), knob = document.getElementById('knob'), turn = document.getElementById('turn'), tk = document.getElementById('tk');
+    let sa = null, cur = [0, 0], ta = null, tv = 0, last = 0;
+    const sendAll = force => { const now = performance.now(); held.stick = sa !== null; held.turn = ta !== null; if (force || now - last > 45) { last = now; send({ t:'in', k:'stick', v:[+cur[0].toFixed(2), +cur[1].toFixed(2)] }); send({ t:'in', k:'turn', v:+tv.toFixed(2) }); } };
+    const mv = e => { const r = ring.getBoundingClientRect(), R = r.width / 2 * .75; let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; } cur = [dx / R, dy / R]; knob.style.transform = `translate(${dx}px, ${dy}px)`; sendAll(false); };
+    ring.addEventListener('pointerdown', e => { e.preventDefault(); sa = e.pointerId; try { ring.setPointerCapture(e.pointerId); } catch(_) {} mv(e); });
+    ring.addEventListener('pointermove', e => { if (e.pointerId === sa) mv(e); });
+    const se = e => { if (e.pointerId !== sa) return; sa = null; cur = [0, 0]; knob.style.transform = ''; sendAll(true); };
+    ring.addEventListener('pointerup', se); ring.addEventListener('pointercancel', se);
+    const tm = e => { const r = turn.getBoundingClientRect(); const dx = e.clientX - (r.left + r.width / 2); tv = Math.max(-1, Math.min(1, dx / (r.width * .4))); tk.style.transform = `translateX(${tv * r.width * .4}px)`; sendAll(false); };
+    turn.addEventListener('pointerdown', e => { e.preventDefault(); ta = e.pointerId; try { turn.setPointerCapture(e.pointerId); } catch(_) {} tm(e); });
+    turn.addEventListener('pointermove', e => { if (e.pointerId === ta) tm(e); });
+    const te = e => { if (e.pointerId !== ta) return; ta = null; tv = 0; tk.style.transform = ''; sendAll(true); };
+    turn.addEventListener('pointerup', te); turn.addEventListener('pointercancel', te);
+    press(document.getElementById('thr'), () => { vib(20); send({ t:'in', k:'tap' }); });
+    uiTimer = setInterval(() => { if (sa !== null || ta !== null) sendAll(true); }, 150);
+  }
+  else if (T === 'sing') {
+    if (mic.on) send({ t:'in', k:'mic', v:true });
+    app.innerHTML = `<div class="sing ${ui.active ? 'active' : ''}"><h1>${esc(ui.title)}</h1>
+      ${mic.on ? `<div class="note" id="note">…</div><div class="meter"><div id="lvl"></div></div><div class="lbl">🎤 Mic is on${ui.active ? ' - sing loud!' : ''}</div>`
+        : `<button class="btn gold" id="micbtn">🎤 Turn on my mic</button>${mic.err ? `<div class="err">${esc(mic.err)}</div>` : '<p class="sub">You need it to sing! Your voice stays on your phone, only the notes are sent.</p>'}`}
+      ${ui.sub ? `<div class="lyr">${esc(ui.sub)}</div>` : ''}</div>`;
+    const mb = document.getElementById('micbtn'); if (mb) mb.onclick = () => { mb.disabled = true; mb.textContent = 'Asking for mic…'; micOn(); };
+  }
+  else if (T === 'arrive') {
+    if (ui.color) setColor(ui.color);
+    app.innerHTML = `<div class="arrive"><div class="pad3" id="pad3">${PAD_SVG(ui.color || '#ff4d4d')}</div><h1 class="ar-title">Your controller is here! 🎮</h1></div>`;
+    // final size: turned sideways and grown to fill the phone screen
+    const pw = innerWidth * .62, ph = pw * .6, fs = Math.min(innerWidth * .96 / ph, innerHeight * .9 / pw);
+    document.getElementById('pad3').style.setProperty('--fs', fs.toFixed(3));
+    setTimeout(() => vib([60, 40, 60]), 900); setTimeout(() => vib(30), 2300);
+  }
+  else if (T === 'hold') {
+    app.innerHTML = `<h1>${esc(ui.title)}</h1><div style="flex:1"></div><button class="big" id="b">${esc(ui.label || 'HOLD')}</button><div style="flex:1"></div>`;
+    press(document.getElementById('b'), () => { vib(20); held.hold = true; send({ t:'in', k:'hold', v:1 }); }, () => { held.hold = false; send({ t:'in', k:'hold', v:0 }); });
+  }
+  else if (T === 'shop') {
+    let secs = ui.secs;
+    app.innerHTML = `<h1>🛷 ${esc(ui.title)}</h1><p class="sub">You have <b>🪙 ${ui.coins}</b> · closes in <b id="sec">${secs}</b>s</p>` +
+      ui.items.map(it => {
+        const kind = it.kind === 'cos' ? 'COSMETIC' : it.kind === 'upg' ? 'UPGRADE' : 'ITEM';
+        const lbl = it.owned ? 'Owned ✓' : it.full ? 'Bag full' : `🪙 ${it.price}`;
+        return `<div class="shopit"><div class="info"><b>${esc(it.icon ? it.icon + ' ' : '')}${esc(it.name)}</b><span class="tag ${it.kind}">${kind}</span><div class="d">${esc(it.desc)}</div></div>
+          <button class="btn ${it.afford && !it.owned && !it.full ? 'gold' : 'dim'}" data-id="${it.id}" ${(!it.afford || it.owned || it.full) ? 'disabled' : ''}>${lbl}</button></div>`;
+      }).join('') + `<button class="btn green" id="done">Done shopping</button>`;
+    app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { b.disabled = true; vib(30); send({ t:'buy', id:b.dataset.id }); });
+    document.getElementById('done').onclick = () => { reply(ui.id, 'done'); waitScreen('Thanks for shopping! 🎁', 'Waiting for everyone else...'); };
+    shopTimer = setInterval(() => { secs = Math.max(0, secs - 1); const el = document.getElementById('sec'); if (el) el.textContent = secs; }, 1000);
+  }
+  else if (T === 'result') {
+    app.innerHTML = `<div style="flex:1"></div><div class="snow">${ui.place === 1 ? '🏆' : ui.place === 2 ? '🥈' : ui.place === 3 ? '🥉' : '🎄'}</div><h1>${esc(ui.title)}</h1><p class="sub">${esc(ui.sub || '')}</p><div style="flex:1"></div>` +
+      (ui.options || []).map((o, i) => `<button class="btn green" data-i="${i}">${esc(o.label)}</button>`).join('');
+    app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { reply(ui.id, ui.options[+b.dataset.i].v); waitScreen('Back to the lobby!', ''); });
+  }
+  decorate(ui);
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+setInterval(() => send({ t:'ping' }), 2000);   // heartbeat so the TV knows we're still here
+
+// start
+if (room.length === 4 && myName && new URLSearchParams(location.search).get('room')) { keepAwake(); connect(); } else showJoin();
+</script>
+</body>
+</html>
